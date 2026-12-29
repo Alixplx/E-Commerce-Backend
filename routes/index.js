@@ -1,0 +1,31 @@
+const categoryRoute = require("./categoryRoute")
+const subCategoryRoute = require("./subCategoryRoute")
+const brandsRoute = require("./brandRoute")
+const productsRoute = require("./productRoute")
+const usersRoute = require("./userRoute")
+const authRoute = require("./authRoute")
+const reviewRoute = require("./reviewRoute")
+const wishlistRoute = require("./wishlistRoute")
+const addressesRoute = require("./addressRoute")
+const couponRoute = require("./couponRoute")
+const cartRoute = require("./cartRoute")
+const orderRoute = require("./orderRoute")
+
+
+const mountRoutes = (app) => {
+
+    app.use("/api/v1/categories", categoryRoute)
+    app.use("/api/v1/subcategories", subCategoryRoute)
+    app.use("/api/v1/brands", brandsRoute)
+    app.use("/api/v1/products", productsRoute)
+    app.use("/api/v1/users", usersRoute)
+    app.use("/api/v1/auth", authRoute)
+    app.use("/api/v1/reviews", reviewRoute)
+    app.use("/api/v1/wishlist", wishlistRoute)
+    app.use("/api/v1/addresses", addressesRoute)
+    app.use("/api/v1/coupons", couponRoute)
+    app.use("/api/v1/cart", cartRoute)
+    app.use("/api/v1/orders", orderRoute)
+}
+
+module.exports = mountRoutes
