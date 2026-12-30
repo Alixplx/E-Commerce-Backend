@@ -4,7 +4,8 @@ const factory = require("./handlersFactory")
 const Order = require("../models/orderModel")
 const Cart = require("../models/cartModel")
 const Product = require("../models/productModel")
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY)
+const stripe = require('stripe')//("sk_test_51UqHMrREkbLehR1MWwZAHsGZMHB09wm8ONJ4QtyVLWqx3cJGFlJ8qWjvd6cIXIrMFukEXaJumOIJCmHVtjWkkRUM003eS6bdew")
+
 
 
 // @desc    Create Cash Order
@@ -166,4 +167,30 @@ exports.checkoutSession = asyncHandler(async (req, res, next) => {
 
     // 4- Send Session to response
     res.status(200).json({ status: "Success", session})
+})
+
+
+// @desc    GET Checkout session from stripe and send it as response
+// @route   GET /api/v1/orders/checkout-session/cartId
+// @access  Private/User
+exports.webHookCheckout = asyncHandler(async (req, res, next) => {
+
+    const sig = req.headers['stripe-signature']
+
+    let event
+
+    try {
+        
+        event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET)
+
+    } catch (error) {
+        
+        return res.status(400).send(`Webhook Error: ${error.message}`)
+    }
+
+    if (event.type === 'checkout.session.completed') {
+
+        console.log("Create Order Here............")
+    }
+
 })

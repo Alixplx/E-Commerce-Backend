@@ -4,6 +4,7 @@ const morgan = require('morgan')
 //const dns = require('dns')
 const cors = require("cors")
 const compression = require("compression")
+const { webHookCheckout} = require("./services/orderService")
 // Database Connection
 const dbConnection = require("./config/database")
 // Routes
@@ -22,8 +23,6 @@ dotenv.config()
 //     dns.setServers(dnsServers.split(',').map(server => server.trim()).filter(Boolean))
 // }
 
-// Connect to the database
-
 
 const app = express()
 
@@ -32,6 +31,9 @@ app.use(cors())
 
 // Compress all response
 app.use(compression())
+
+// Stripe Checkout Webhook
+app.post("webhook-checkout", express.raw({ type: 'application/json'}), webHookCheckout)
 
 app.use(express.json())
 app.use(express.static(path.join(__dirname, 'uploads')))
@@ -58,6 +60,7 @@ app.use(globalError)
 
 const PORT = process.env.PORT || 8000
 
+// Runnig express and Connect to the database
 const startServer = async () => {
 
     await dbConnection()
