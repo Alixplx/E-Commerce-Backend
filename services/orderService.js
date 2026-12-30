@@ -4,7 +4,7 @@ const factory = require("./handlersFactory")
 const Order = require("../models/orderModel")
 const Cart = require("../models/cartModel")
 const Product = require("../models/productModel")
-const stripe = require('stripe')//("sk_test_51UqHMrREkbLehR1MWwZAHsGZMHB09wm8ONJ4QtyVLWqx3cJGFlJ8qWjvd6cIXIrMFukEXaJumOIJCmHVtjWkkRUM003eS6bdew")
+const stripe = require('stripe')("sk_test_51UqHMrREkbLehR1MWwZAHsGZMHB09wm8ONJ4QtyVLWqx3cJGFlJ8qWjvd6cIXIrMFukEXaJumOIJCmHVtjWkkRUM003eS6bdew")
 
 
 
