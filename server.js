@@ -23,7 +23,6 @@ if (dnsServers) {
 }
 
 // Connect to the database
-dbConnection()
 
 
 const app = express()
@@ -51,26 +50,33 @@ mountRoutes(app)
 app.all(/.*/, (req, res, next) => {
 
     // Create error and send it to error handling middleware
-    next(new ApiError(`Can't find this route ${req.originalUrl} on this server!`, 400))
+    next(new ApiError(`Can't find this route ${req.originalUrl} on this server!`, 404))
 })
 
 // Global Error handling middleware inside express
 app.use(globalError)
 
-const PORT = process.env.PORT || 8000 || 3000
+const PORT = process.env.PORT || 8000
 
-const server = app.listen(PORT, "0.0.0.0", () => {
+const startServer = async () => {
 
-    console.log(`Server is running on port ${PORT}`)
-})
+    await dbConnection()
 
-// Handle rejection outside express
-process.on("unhandledRejection", (err) => {
-
-    console.error(`Unhandled Rejection: ${err.name} | ${err.message}`)
-    server.close(() => {
-
-        console.error("Shutting down...")
-        process.exit(1) // 1 means failure
+    const server = app.listen(PORT, "0.0.0.0", () => {
+        
+        console.log(`Server is running on port ${PORT}`)
     })
-})
+
+    // Handle rejection outside express
+    process.on("unhandledRejection", (err) => {
+
+        console.error(`Unhandled Rejection: ${err.name} | ${err.message}`)
+        server.close(() => {
+
+            console.error("Shutting down...")
+            process.exit(1) // 1 means failure
+        })
+    })
+}
+
+startServer()
