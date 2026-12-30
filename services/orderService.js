@@ -3,9 +3,9 @@ const ApiError = require("../utils/ApiError")
 const factory = require("./handlersFactory")
 const Order = require("../models/orderModel")
 const Cart = require("../models/cartModel")
+const User = require("../models/userModel")
 const Product = require("../models/productModel")
 const stripe = require('stripe')("sk_test_51UqHMrREkbLehR1MWwZAHsGZMHB09wm8ONJ4QtyVLWqx3cJGFlJ8qWjvd6cIXIrMFukEXaJumOIJCmHVtjWkkRUM003eS6bdew")
-
 
 
 // @desc    Create Cash Order
@@ -170,8 +170,48 @@ exports.checkoutSession = asyncHandler(async (req, res, next) => {
 })
 
 
-// @desc    GET Checkout session from stripe and send it as response
-// @route   GET /api/v1/orders/checkout-session/cartId
+const createCardOrder = async (session) => {
+
+    const cartId = session.client_reference_id
+    const shippingAddress = session.metadata
+    const orderPrice = session.display_items[0].unit_amount / 100
+
+    const cart = await Cart.findById(cartId)
+    const user = await User.findOne({ email: session.customer_email})
+
+    // Create order with default paymentMethodType cart
+    const order = await Order.create({
+
+        user: user._id, 
+        cartItems: cart.cartItems,
+        shippingAddress,
+        totalOrderPrice: orderPrice,
+        isPaid: true,
+        paidAt: Date.now(),
+        paymentMethodType: 'card'
+    })
+
+    // After Creating Order, decrement product quantity and increment product sold
+    if (order) {
+
+        const bulkOptions = cart.cartItems.map((item) => ({
+
+            updateOne: {
+
+                filter: { _id: item.product},
+                update: { $inc: { quantity: -item.quantity, sold: +item.quantity}}
+            }
+        }))
+        await Product.bulkWrite(bulkOptions, {})
+
+        // 5- Clear Cart based on cartId
+        await Cart.findByIdAndDelete(cartId)
+    }
+}
+
+
+// @desc    This webhook with run when stripe payment success paid
+// @route   POST /webhook-checkout
 // @access  Private/User
 exports.webHookCheckout = asyncHandler(async (req, res, next) => {
 
@@ -190,7 +230,9 @@ exports.webHookCheckout = asyncHandler(async (req, res, next) => {
 
     if (event.type === 'checkout.session.completed') {
 
-        console.log("Create Order Here............")
+        // Create Order
+        createCardOrder()
     }
 
+    res.status(200).json({ received: true})
 })

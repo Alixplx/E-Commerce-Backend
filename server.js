@@ -33,7 +33,7 @@ app.use(cors())
 app.use(compression())
 
 // Stripe Checkout Webhook
-app.post("webhook-checkout", express.raw({ type: 'application/json'}), webHookCheckout)
+app.post('webhook-checkout', express.raw({ type: 'application/json'}), webHookCheckout)
 
 app.use(express.json())
 app.use(express.static(path.join(__dirname, 'uploads')))
