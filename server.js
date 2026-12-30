@@ -10,7 +10,7 @@ const dbConnection = require("./config/database")
 const mountRoutes = require("./routes")
 // Error Handling
 const ApiError = require('./utils/ApiError')
-const globalError = require('./middlewares/ErrorMiddleware')
+const globalError = require('./middlewares/errorMiddleware')
 const path = require('path')
 
 
