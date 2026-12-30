@@ -1,7 +1,7 @@
 const express = require('express')
 const dotenv = require('dotenv')
 const morgan = require('morgan')
-const dns = require('dns')
+//const dns = require('dns')
 const cors = require("cors")
 const compression = require("compression")
 // Database Connection
@@ -16,11 +16,11 @@ const path = require('path')
 
 dotenv.config()
 
-const dnsServers = process.env.MONGODB_DNS_SERVERS
-if (dnsServers) {
+// const dnsServers = process.env.MONGODB_DNS_SERVERS
+// if (dnsServers) {
     
-    dns.setServers(dnsServers.split(',').map(server => server.trim()).filter(Boolean))
-}
+//     dns.setServers(dnsServers.split(',').map(server => server.trim()).filter(Boolean))
+// }
 
 // Connect to the database
 
@@ -63,19 +63,14 @@ const startServer = async () => {
     await dbConnection()
 
     const server = app.listen(PORT, "0.0.0.0", () => {
-        
-        console.log(`Server is running on port ${PORT}`)
-    })
 
-    // Handle rejection outside express
+        console.log(`Server is running on port ${PORT}`);
+    });
+
     process.on("unhandledRejection", (err) => {
 
-        console.error(`Unhandled Rejection: ${err.name} | ${err.message}`)
-        server.close(() => {
-
-            console.error("Shutting down...")
-            process.exit(1) // 1 means failure
-        })
+        console.error(err)
+        server.close(() => process.exit(1))
     })
 }
 
