@@ -231,7 +231,7 @@ exports.webHookCheckout = asyncHandler(async (req, res, next) => {
     if (event.type === 'checkout.session.completed') {
 
         // Create Order
-        createCardOrder()
+        await createCardOrder(event.data.object)
     }
 
     res.status(200).json({ received: true})
